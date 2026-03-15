@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Autistic-Friendly Parenting Coach</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--calm-bg: #f8f6f0;
+--warm-cream: #faf5eb;
+--soft-sage: #8fbc8f;
+--deep-sage: #5a7d5a;
+--warm-terra: #c4956a;
+--soft-blue: #7eb8c9;
+--deep-blue: #4a8a9e;
+--text-primary: #3d3d3d;
+--text-secondary: #6b6b6b;
+--gentle-border: #e2ddd3;
+}
+
+* { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: var(--calm-bg); color: var(--text-primary); }
+
+.fade-in { animation: fadeIn 0.4s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.slide-up { animation: slideUp 0.3s ease-out; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.pulse-gentle { animation: pulseGentle 2s infinite; }
+@keyframes pulseGentle { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gentle-border); border-radius: 4px; }
+
+.chat-bubble { max-width: 85%; word-wrap: break-word; }
+.chat-bubble-ai { background: white; border: 1px solid var(--gentle-border); border-radius: 16px 16px 16px 4px; }
+.chat-bubble-user { background: var(--deep-sage); color: white; border-radius: 16px 16px 4px 16px; }
+
+.step-card { border-left: 4px solid var(--soft-sage); }
+.step-card.completed { border-left-color: var(--deep-sage); background: #f0f7f0; }
+
+.schedule-block { min-height: 60px; border-radius: 12px; transition: all 0.2s; }
+.schedule-block:active { transform: scale(0.97); }
+
+.btn-primary { background: var(--deep-sage); color: white; min-height: 48px; border-radius: 12px; transition: all 0.15s; }
+.btn-primary:active { transform: scale(0.97); background: #4a6b4a; }
+
+.btn-secondary { background: white; color: var(--deep-sage); border: 2px solid var(--soft-sage); min-height: 48px; border-radius: 12px; transition: all 0.15s; }
+.btn-secondary:active { transform: scale(0.97); }
+
+.input-calm { background: white; border: 2px solid var(--gentle-border); border-radius: 12px; min-height: 48px; transition: border-color 0.2s; }
+.input-calm:focus { border-color: var(--soft-sage); outline: none; box-shadow: 0 0 0 3px rgba(143,188,143,0.2); }
+
+.nav-tab { min-height: 56px; transition: all 0.2s; }
+.nav-tab.active { color: var(--deep-sage); }
+.nav-tab.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 24px; height: 3px; background: var(--deep-sage); border-radius: 2px; }
+
+.toggle-switch { width: 52px; height: 28px; border-radius: 14px; transition: all 0.3s; cursor: pointer; }
+.toggle-switch.on { background: var(--deep-sage); }
+.toggle-switch.off { background: #ccc; }
+.toggle-knob { width: 22px; height: 22px; border-radius: 50%; background: white; transition: all 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+
+.loading-dots span { animation: bounce 1.4s infinite ease-in-out both; }
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+@keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+.sensory-meter { height: 8px; border-radius: 4px; background: var(--gentle-border); overflow: hidden; }
+.sensory-meter-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+.card { background: white; border: 1px solid var(--gentle-border); border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+
+@media (max-width: 640px) {
+  .chat-bubble { max-width: 90%; }
+}
+</style>
+</head>
+<body class="min-h-screen" x-data="app()" x-init="init()">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 safe-area-top">
+  <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🌿</span>
+      <div>
+        <h1 class="text-lg font-semibold leading-tight" style="color: var(--deep-sage);">Parenting Coach</h1>
+        <p class="text-xs" style="color: var(--text-secondary);">Gentle, step-by-step support</p>
+      </div>
+    </div>
+    <button @click="showSettings = !showSettings" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition">
+      <svg class="w-5 h-5" style="color: var(--text-secondary);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Onboarding Modal -->
+<template x-if="showOnboarding">
+  <div class="fixed inset-0 z-[60] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl max-h-[90vh] overflow-y-auto fade-in">
+      <div class="p-6">
+        <!-- Step indicator -->
+        <div class="flex gap-2 mb-6">
+          <template x-for="i in totalOnboardingSteps" :key="i">
+            <div class="h-1.5 flex-1 rounded-full transition-all duration-300"
+              :class="i <= onboardingStep ? 'bg-green-600' : 'bg-gray-200'"></div>
+          </template>
+        </div>
+
+        <!-- Step 1: Welcome -->
+        <div x-show="onboardingStep === 1" class="fade-in">
+          <div class="text-center mb-6">
+            <span class="text-5xl mb-4 block">🌿</span>
+            <h2 class="text-2xl font-bold mb-2" style="color: var(--deep-sage);">Welcome, wonderful parent!</h2>
+            <p class="text-gray-600 leading-relaxed">This coach is designed <strong>by and for neurodivergent parents</strong>. We'll adapt everything to your unique brain. 💚</p>
+          </div>
+          <div class="card p-4 mb-4">
+            <p class="text-sm text-gray-600">✨ No judgment, ever<br>🧩 Sensory-aware strategies<br>📋 Step-by-step breakdowns<br>⏰ Low-demand reminders</p>
+          </div>
+          <button @click="onboardingStep++" class="btn-primary w-full font-semibold">Let's get started →</button>
+        </div>
+
+        <!-- Step 2: Your Name & Child -->
+        <div x-show="onboardingStep === 2" class="fade-in">
+          <h2 class="text-xl font-bold mb-1" style="color: var(--deep-sage);">About You & Baby 👶</h2>
+          <p class="text-sm text-gray-500 mb-4">We'll use this to personalize everything.</p>
+
+          <label class="block mb-3">
+            <span class="text-sm font-medium text-gray-700">Your name (or what you'd like to be called)</span>
+            <input x-model="profile.parentName" type="text" class="input-calm w-full mt-1 px-4" placeholder="e.g., Alex, Mom, Papa Bear">
+          </label>
+
+          <label class="block mb-3">
+            <span class="text-sm font-medium text-gray-700">Baby's name (optional)</span>
+            <input x-model="profile.babyName" type="text" class="input-calm w-full mt-1 px-4" placeholder="e.g., Luna">
+          </label>
+
+          <label class="block mb-3">
+            <span class="text-sm font-medium text-gray-700">Baby's age</span>
+            <select x-model="profile.babyAge" class="input-calm w-full mt-1 px-4">
+              <option value="">Select age range...</option>
+              <option value="newborn">Newborn (0-3 months)</option>
+              <option value="infant">Infant (3-6 months)</option>
+              <option value="older_infant">Older Infant (6-12 months)</option>
+              <option value="toddler">Toddler (1-2 years)</option>
+              <option value="preschool">Preschool (2-4 years)</option>
+            </select>
+          </label>
+
+          <label class="block mb-4">
+            <span class="text-sm font-medium text-gray-700">Your neurodivergent identity (select all)</span>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <template x-for="nd in ndOptions" :key="nd">
+                <button @click="toggleND(nd)"
+                  class="px-4 py-2 rounded-full text-sm font-medium transition"
+                  :class="profile.ndTypes.includes(nd) ? 'bg-green-100 text-green-800 border-2 border-green-400' : 'bg-gray-100 text-gray-600 border-2 border-transparent'"
+                  x-text="nd"></button>
+              </template>
+            </div>
+          </label>
+
+          <div class="flex gap-3">
+            <button @click="onboardingStep--" class="btn-secondary flex-1">← Back</button>
+            <button @click="onboardingStep++" class="btn-primary flex-1 font-semibold">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Sensory Profile -->
+        <div x-show="onboardingStep === 3" class="fade-in">
+          <h2 class="text-xl font-bold mb-1" style="color: var(--deep-sage);">Sensory Profile 🎧</h2>
+          <p class="text-sm text-gray-500 mb-4">Help us understand your sensory needs. Slide to adjust.</p>
+
+          <template x-for="sense in sensoryOptions" :key="sense.key">
+            <div class="mb-5">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-sm font-medium" x-text="sense.emoji + ' ' + sense.label"></span>
+                <span class="text-xs px-2 py-0.5 rounded-full"
+                  :class="getSensoryLevelClass(profile.sensory[sense.key])"
+                  x-text="getSensoryLabel(profile.sensory[sense.key])"></span>
+              </div>
+              <input type="range" min="1" max="5" x-model.number="profile.sensory[sense.key]"
+                class="w-full h-2 rounded-lg appearance-none cursor-pointer" style="accent-color: var(--deep-sage);">
+              <div class="flex justify-between text-xs text-gray-400 mt-1">
+                <span>Low sensitivity</span>
+                <span>High sensitivity</span>
+              </div>
+            </div>
+          </template>
+
+          <div class="flex gap-3">
+            <button @click="onboardingStep--" class="btn-secondary flex-1">← Back</button>
+            <button @click="onboardingStep++" class="btn-primary flex-1 font-semibold">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Executive Function -->
+        <div x-show="onboardingStep === 4" class="fade-in">
+          <h2 class="text-xl font-bold mb-1" style="color: var(--deep-sage);">Executive Function 🧠</h2>
+          <p class="text-sm text-gray-500 mb-4">What's hardest for you? (No wrong answers!)</p>
+
+          <div class="space-y-2 mb-4">
+            <template x-for="ef in efOptions" :key="ef.key">
+              <button @click="toggleEF(ef.key)"
+                class="w-full text-left p-3 rounded-xl border-2 transition flex items-center gap-3"
+                :class="profile.efChallenges.includes(ef.key) ? 'border-green-400 bg-green-50' : 'border-gray-200 bg-white'">
+                <span class="text-xl" x-text="ef.emoji"></span>
+                <div>
+                  <div class="font-medium text-sm" x-text="ef.label"></div>
+                  <div class="text-xs text-gray-500" x-text="ef.desc"></div>
+                </div>
+              </button>
+            </template>
+          </div>
+
+          <label class="block mb-4">
+            <span class="text-sm font-medium text-gray-700">Preferred reminder style</span>
+            <select x-model="profile.reminderStyle" class="input-calm w-full mt-1 px-4">
+              <option value="gentle">Gentle nudges (low pressure)</option>
+              <option value="direct">Direct & clear</option>
+              <option value="visual">Visual only (no text)</option>
+              <option value="minimal">Minimal (only essentials)</option>
+            </select>
+          </label>
+
+          <div class="flex gap-3">
+            <button @click="onboardingStep--" class="btn-secondary flex-1">← Back</button>
+            <button @click="completeOnboarding()" class="btn-primary flex-1 font-semibold">
+              <span x-show="!saving">Start Coaching 🌱</span>
+              <span x-show="saving" class="loading-dots"><span class="inline-block w-2 h-2 bg-white rounded-full mx-0.5"></span><span class="inline-block w-2 h-2 bg-white rounded-full mx-0.5"></span><span class="inline-block w-2 h-2 bg-white rounded-full mx-0.5"></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Settings Panel -->
+<template x-if="showSettings">
+  <div class="fixed inset-0 z-[55] bg-black/40 flex items-end sm:items-center justify-center" @click.self="showSettings = false">
+    <div class="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl max-h-[85vh] overflow-y-auto slide-up">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold" style="color: var(--deep-sage);">Settings ⚙️</h2>
+          <button @click="showSettings = false" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100">✕</button>
+        </div>
+
+        <div class="space-y-4">
+          <div class="card p-4">
+            <h3 class="font-semibold text-sm mb-2">Your Profile</h3>
+            <p class="text-sm text-gray-600">Name: <span x-text="profile.parentName || 'Not set'"></span></p>
+            <p class="text-sm text-gray-600">Baby: <span x-text="(profile.babyName || 'Baby') + ' (' + (profile.babyAge || 'age not set') + ')'"></span></p>
+            <p class="text-sm text-gray-600">ND: <span x-text="profile.ndTypes.join(', ') || 'Not set'"></span></p>
+            <button @click="showOnboarding = true; onboardingStep = 2; showSettings = false" class="btn-secondary w-full mt-3 text-sm">Edit Profile</button>
+          </div>
+
+          <div class="card p-4">
+            <h3 class="font-semibold text-sm mb-3">Display Preferences</h3>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm">Reduce animations</span>
+              <div @click="settings.reduceAnimations = !settings.reduceAnimations; saveSettings()"
+                class="toggle-switch relative flex items-center px-0.5"
+                :class="settings.reduceAnimations ? 'on' : 'off'">
+                <div class="toggle-knob" :class="settings.reduceAnimations ? 'ml-6' : 'ml-0.5'"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm">High contrast text</span>
+              <div @click="settings.highContrast = !settings.highContrast; saveSettings()"
+                class="toggle-switch relative flex items-center px-0.5"
+                :class="settings.highContrast ? 'on' : 'off'">
+                <div class="toggle-knob" :class="settings.highContrast ? 'ml-6' : 'ml-0.5'"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm">Larger text</span>
+              <div @click="settings.largeText = !settings.largeText; saveSettings()"
+                class="toggle-switch relative flex items-center px-0.5"
+                :class="settings.largeText ? 'on' : 'off'">
+                <div class="toggle-knob" :class="settings.largeText ? 'ml-6' : 'ml-0.5'"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-4">
+            <h3 class="font-semibold text-sm mb-2">Data</h3>
+            <button @click="if(confirm('Reset all data? This cannot be undone.')){localStorage.clear(); location.reload()}" class="text-red-500 text-sm font-medium">Reset all data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Main Content Area -->
+<main class="max-w-lg mx-auto pb-20" :class="{'text-lg': settings.largeText}">
+
+  <!-- Tab: Coach Chat -->
+  <div x-show="activeTab === 'coach'" class="fade-in">
+    <!-- Chat Messages -->
+    <div id="chatContainer" class="px-4 pt-4 pb-4 space-y-3 min-h-[60vh] overflow-y-auto" style="max-height: calc(100vh - 220px);">
+      <template x-for="(msg, idx) in chatMessages" :key="idx">
+        <div class="flex" :class="msg.role === 'user' ? 'justify-end' : 'justify-start'">
+          <div class="chat-bubble px-4 py-3"
+            :class="msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'"
+            :style="settings.highContrast && msg.role !== 'user' ? 'color: #000' : ''">
+            <div class="text-sm leading-relaxed whitespace-pre-wrap" x-html="formatMessage(msg.content)"></div>
+            <div class="text-xs mt-1 opacity-50" x-text="msg.time"></div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Loading indicator -->
+      <div x-show="isThinking" class="flex justify-start">
+        <div class="chat-bubble chat-bubble-ai px-4 py-3">
+          <div class="loading-dots flex gap-1">
+            <span class="inline-block w-2 h-2 rounded-full" style="background: var(--soft-sage);"></span>
+            <span class="inline-block w-2 h-2 rounded-full" style="background: var(--soft-sage);"></span>
+            <span class="inline-block w-2 h-2 rounded-full" style="background: var(--soft-sage);"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div x-show="chatMessages.length <= 2" class="px-4 mb-3">
+      <p class="text-xs text-gray-500 mb-2">Quick topics:</p>
+      <div class="flex flex-wrap gap-2">
+        <template x-for="q in quickQuestions" :key="q">
+          <button @click="sendMessage(q)" class="px-3 py-2 text-xs rounded-full bg-white border border-gray-200 text-gray-700 hover:border-green-400 transition" x-text="q"></button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Chat Input -->
+    <div class="fixed bottom-16 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-100 p-3 z-40">
+      <div class="max-w-lg mx-auto flex gap-2">
+        <input x-model="chatInput" @keydown.enter="sendMessage()" type="text"
+          class="input-calm flex-1 px-4 text-sm" placeholder="Ask about routines, strategies, or anything..."
+          :disabled="isThinking">
+        <button @click="sendMessage()" :disabled="isThinking || !chatInput.trim()"
+          class="btn-primary px-5 flex items-center justify-center"
+          :class="isThinking || !chatInput.trim() ? 'opacity-50' : ''">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Routines -->
+  <div x-show="activeTab === 'routines'" class="px-4 pt-4 fade-in">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-bold" style="color: var(--deep-sage);">Daily Routines 📋</h2>
+      <button @click="generateRoutine()" :disabled="generatingRoutine" class="btn-primary px-4 py-2 text-sm flex items-center gap-1">
+        <span x-show="!generatingRoutine">+ New</span>
+        <span x-show="generatingRoutine" class="loading-dots"><span class="inline-block w-1.5 h-1.5 bg-white rounded-full mx-0.5"></span><span class="inline-block w-1.5 h-1.5 bg-white rounded-full mx-0.5"></span><span class="inline-block w-1.5 h-1.5 bg-white rounded-full mx-0.5"></span></span>
+      </button>
+    </div>
+
+    <template x-if="routines.length === 0">
+      <div class="card p-8 text-center">
+        <span class="text-4xl mb-3 block">📝</span>
+        <p class="font-semibold mb-1">No routines yet</p>
+        <p class="text-sm text-gray-500 mb-4">Tap "+ New" to generate a personalized routine based on your profile, or ask the coach!</p>
+      </div>
+    </template>
+
+    <div class="space-y-3">
+      <template x-for="(routine, ri) in routines" :key="ri">
+        <div class="card overflow-hidden">
+          <div @click="routine.expanded = !routine.expanded" class="p-4 flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl" x-text="routine.emoji"></span>
+              <div>
+                <h3 class="font-semibold text-sm" x-text="routine.title"></h3>
+                <p class="text-xs text-gray-500" x-text="routine.steps.filter(s => s.done).length + '/' + routine.steps.length + ' steps done'"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold"
+                :style="'background: conic-gradient(var(--deep-sage) ' + (routine.steps.filter(s=>s.done).length/routine.steps.length*360) + 'deg, #e5e7eb 0deg); color: var(--deep-sage);'">
+                <div class="w-7 h-7 rounded-full bg-white flex items-center justify-center" x-text="Math.round(routine.steps.filter(s=>s.done).length/routine.steps.length*100) + '%'"></div>
+              </div>
+              <svg class="w-4 h-4 text-gray-400 transition-transform" :class="routine.expanded ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </div>
+
+          <div x-show="routine.expanded" x-transition class="px-4 pb-4 space-y-2">
+            <template x-for="(step, si) in routine.steps" :key="si">
+              <div @click="step.done = !step.done; saveRoutines()" class="step-card p-3 rounded-lg cursor-pointer transition"
+                :class="step.done ? 'completed' : 'bg-gray-50'">
+                <div class="flex items-start gap-3">
+                  <div class="w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center mt-0.5 transition"
+                    :class="step.done ? 'border-green-600 bg-green-600' : 'border-gray-300'">
+                    <svg x-show="step.done" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-medium" :class="step.done ? 'line-through text-gray-400' : ''" x-text="step.text"></p>
+                    <p x-show="step.time" class="text-xs text-gray-400 mt-0.5" x-text="'⏱ ' + step.time"></p>
+                    <p x-show="step.tip" class="text-xs mt-1 px-2 py-1 bg-yellow-50 rounded text-yellow-700" x-text="'💡 ' + step.tip"></p>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <button @click="routines.splice(ri, 1); saveRoutines()" class="text-xs text-red-400 mt-2">Remove routine</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Tab: Schedule -->
+  <div x-show="activeTab === 'schedule'" class="px-4 pt-4 fade-in">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-lg font-bold" style="color: var(--deep-sage);">Visual Schedule 📅</h2>
+      <button @click="generateSchedule()" :disabled="generatingSchedule" class="btn-primary px-4 py-2 text-sm">
+        <span x-show="!generatingSchedule">Generate</span>
+        <span x-show="generatingSchedule">...</span>
+      </button>
+    </div>
+
+    <template x-if="schedule.length === 0">
+      <div class="card p-8 text-center">
+        <span class="text-4xl mb-3 block">🗓️</span>
+        <p class="font-semibold mb-1">No schedule yet</p>
+        <p class="text-sm text-gray-500">Tap "Generate" for a visual daily schedule adapted to your needs.</p>
+      </div>
+    </template>
+
+    <div class="space-y-2">
+      <template x-for="(block, bi) in schedule" :key="bi">
+        <div class="schedule-block p-4 flex items-center gap-4 cursor-pointer"
+          :style="'background: ' + block.color"
+          @click="block.checked = !block.checked; saveSchedule()">
+          <div class="text-3xl" x-text="block.emoji"></div>
+          <div class="flex-1">
+            <div class="flex justify-between">
+              <span class="font-semibold text-sm" x-text="block.title"></span>
+              <span class="text-xs opacity-70" x-text="block.time"></span>
+            </div>
+            <p class="text-xs opacity-80 mt-0.5" x-text="block.description"></p>
+          </div>
+          <div class="w-6 h-6 rounded-full border-2 flex-shrink-0 flex items-center justify-center"
+            :class="block.checked ? 'border-green-700 bg-green-700' : 'border-white/50'">
+            <svg x-show="block.checked" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Tab: Strategies -->
+  <div x-show="activeTab === 'strategies'" class="px-4 pt-4 fade-in">
+    <h2 class="text-lg font-bold mb-4" style="color: var(--deep-sage);">Sensory Strategies 🧩</h2>
+
+    <!-- Sensory Dashboard -->
+    <div class="card p-4 mb-4">
+      <h3 class="font-semibold text-sm mb-3">Your Sensory Profile</h3>
+      <template x-for="sense in sensoryOptions" :key="sense.key">
+        <div class="mb-3">
+          <div class="flex justify-between text-xs mb-1">
+            <span x-text="sense.emoji + ' ' + sense.label"></span>
+            <span x-text="profile.sensory[sense.key] + '/5'"></span>
+          </div>
+          <div class="sensory-meter">
+            <div class="sensory-meter-fill" :style="'width:' + (profile.sensory[sense.key] * 20) + '%; background:' + (profile.sensory[sense.key] >= 4 ? '#ef4444' : profile.sensory[sense.key] >= 3 ? '#f59e0b' : '#22c55e')"></div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Strategy Cards -->
+    <div class="space-y-3 mb-4">
+      <template x-for="(strat, si) in strategies" :key="si">
+        <div class="card p-4">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl" x-text="strat.emoji"></span>
+            <div class="flex-1">
+              <h3 class="font-semibold text-sm" x-text="strat.title"></h3>
+              <p class="text-xs text-gray-600 mt-1 leading-relaxed" x-text="strat.description"></p>
+              <div x-show="strat.steps && strat.steps.length" class="mt-2 space-y-1">
+                <template x-for="(s, i) in strat.steps" :key="i">
+                  <p class="text-xs text-gray-500 pl-3 border-l-2 border-green-200" x-text="(i+1) + '. ' + s"></p>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <button @click="generateStrategies()" :disabled="generatingStrategies" class="btn-secondary w-full text-sm font-medium">
+      <span x-show="!generatingStrategies">🔄 Get New Strategies</span>
+      <span x-show="generatingStrategies">Generating...</span>
+    </button>
+  </div>
+
+  <!-- Tab: Progress -->
+  <div x-show="activeTab === 'progress'" class="px-4 pt-4 fade-in">
+    <h2 class="text-lg font-bold mb-4" style="color: var(--deep-sage);">Your Journey 📊</h2>
+
+    <!-- Streak Card -->
+    <div class="card p-5 text-center mb-4" style="background: linear-gradient(135deg, #f0f7f0, #e8f5e8);">
+      <p class="text-sm text-gray-600">Active days</p>
+      <p class="text-4xl font-bold mt-1" style="color: var(--deep-sage);" x-text="streak"></p>
+      <p class="text-xs text-gray-500 mt-1">Keep going, you're doing amazing! 🌟</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <div class="card p-4 text-center">
+        <p class="text-2xl font-bold" style="color: var(--warm-terra);" x-text="totalRoutinesCompleted"></p>
+        <p class="text-xs text-gray-500">Routines completed</p>
+      </div>
+      <div class="card p-4 text-center">
+        <p class="text-2xl font-bold" style="color: var(--deep-blue);" x-text="chatMessages.filter(m => m.role === 'user').length"></p>
+        <p class="text-xs text-gray-500">Coach conversations</p>
+      </div>
+    </div>
+
+    <!-- Weekly Check-in -->
+    <div class="card p-4 mb-4">
+      <h3 class="font-semibold text-sm mb-3">How are you feeling today? 💚</h3>
+      <div class="flex justify-around">
+        <template x-for="mood in moods" :key="mood.value">
+          <button @click="logMood(mood.value)"
+            class="flex flex-col items-center gap-1 p-2 rounded-xl transition w-16"
+            :class="todayMood === mood.value ? 'bg-green-50 ring-2 ring-green-400' : 'hover:bg-gray-50'">
+            <span class="text-2xl" x-text="mood.emoji"></span>
+            <span class="text-xs" x-text="mood.label"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Mood History -->
+    <div class="card p-4" x-show="moodHistory.length > 0">
+      <h3 class="font-semibold text-sm mb-3">Mood Tracker (Last 7 days)</h3>
+      <div class="flex justify-around items-end h-20">
+        <template x-for="(mh, i) in moodHistory.slice(-7)" :key="i">
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-8 rounded-t" :style="'height:' + (mh.value * 15) + 'px; background: var(--soft-sage);'"></div>
+            <span class="text-xs" x-text="moods.find(m=>m.value===mh.value)?.emoji || '·'"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-100 z-50 safe-area-bottom">
+  <div class="max-w-lg mx-auto flex">
+    <template x-for="tab in tabs" :key="tab.id">
+      <button @click="activeTab = tab.id" class="nav-tab flex-1 flex flex-col items-center justify-center gap-0.5 relative"
+        :class="activeTab === tab.id ? 'active' : 'text-gray-400'">
+        <span class="text-xl" x-text="tab.emoji"></span>
+        <span class="text-xs font-medium" x-text="tab.label"></span>
+      </button>
+    </template>
+  </div>
+</nav>
+
+<script>
+// Global AI tracking
+window.aiTotalInputTokens = 0;
+window.aiTotalOutputTokens = 0;
+window.aiTotalTime = 0;
+window.aiTimeByAlias = {};
+
+async function callAI(prompt, retries = 3) {
+  const start = Date.now();
+  const alias = 'genericAI';
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      const res = await fetch('https://16504442930.work/run_prompt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          alias: alias,
+          params: { prompt: prompt }
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        if (attempt === retries - 1) {
+          // Format error with AI
+          try {
+            const errRes = await fetch('https://16504442930.work/run_prompt', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                alias: 'genericAI',
+                params: { prompt: `Reformat this API error into a user-friendly message that empowers the user to fix it. Include the full original error. Error: ${errText}. Return JSON with key "friendlyError" as a string.` }
+              })
+            });
+            const errData = await errRes.json();
+            throw new Error(errData.friendlyError || errText);
+          } catch(e2) {
+            throw new Error(`Something went wrong. Please try again. (${errText})`);
+          }
+        }
+        continue;
+      }
+      const data = await res.json();
+      const elapsed = Date.now() - start;
+      window.aiTotalTime += elapsed;
+      window.aiTimeByAlias[alias] = (window.aiTimeByAlias[alias] || 0) + elapsed;
+      if (data.input_tokens) window.aiTotalInputTokens += data.input_tokens;
+      if (data.output_tokens) window.aiTotalOutputTokens += data.output_tokens;
+      return data;
+    } catch (e) {
+      if (attempt === retries - 1) throw e;
+    }
+  }
+}
+
+function app() {
+  return {
+    // State
+    showOnboarding: false,
+    onboardingStep: 1,
+    totalOnboardingSteps: 4,
+    showSettings: false,
+    activeTab: 'coach',
+    saving: false,
+    isThinking: false,
+    chatInput: '',
+    chatMessages: [],
+    routines: [],
+    schedule: [],
+    strategies: [],
+    generatingRoutine: false,
+    generatingSchedule: false,
+    generatingStrategies: false,
+    streak: 0,
+    totalRoutinesCompleted: 0,
+    todayMood: null,
+    moodHistory: [],
+
+    // Profile
+    profile: {
+      parentName: '',
+      babyName: '',
+      babyAge: '',
+      ndTypes: [],
+      sensory: { sound: 3, light: 3, touch: 3, smell: 2, taste: 2, movement: 3 },
+      efChallenges: [],
+      reminderStyle: 'gentle'
+    },
+
+    settings: {
+      reduceAnimations: false,
+      highContrast: false,
+      largeText: false
+    },
+
+    // Options
+    ndOptions: ['Autistic', 'ADHD', 'Both (AuDHD)', 'Dyslexic', 'Other ND', 'Exploring'],
+    sensoryOptions: [
+      { key: 'sound', label: 'Sound', emoji: '🔊' },
+      { key: 'light', label: 'Light', emoji: '💡' },
+      { key: 'touch', label: 'Touch/Texture', emoji: '🤚' },
+      { key: 'smell', label: 'Smell', emoji: '👃' },
+      { key: 'movement', label: 'Movement', emoji: '🌀' }
+    ],
+    efOptions: [
+      { key: 'task_initiation', label: 'Starting tasks', desc: 'Hard to begin things', emoji: '🚀' },
+      { key: 'time_management', label: 'Time awareness', desc: 'Losing track of time', emoji: '⏰' },
+      { key: 'transitions', label: 'Transitions', desc: 'Switching between activities', emoji: '🔄' },
+      { key: 'organization', label: 'Organization', desc: 'Keeping things in order', emoji: '📦' },
+      { key: 'emotional_regulation', label: 'Emotional regulation', desc: 'Managing big feelings', emoji: '🌊' },
+      { key: 'working_memory', label: 'Working memory', desc: 'Remembering multi-step tasks', emoji: '🧠' },
+      { key: 'prioritization', label: 'Prioritizing', desc: 'Knowing what comes first', emoji: '🎯' }
+    ],
+    tabs: [
+      { id: 'coach', label: 'Coach', emoji: '💬' },
+      { id: 'routines', label: 'Routines', emoji: '📋' },
+      { id: 'schedule', label: 'Schedule', emoji: '📅' },
+      { id: 'strategies', label: 'Strategies', emoji: '🧩' },
+      { id: 'progress', label: 'Progress', emoji: '📊' }
+    ],
+    moods: [
+      { value: 1, emoji: '😫', label: 'Hard' },
+      { value: 2, emoji: '😔', label: 'Low' },
+      { value: 3, emoji: '😐', label: 'Okay' },
+      { value: 4, emoji: '🙂', label: 'Good' },
+      { value: 5, emoji: '😊', label: 'Great' }
+    ],
+    quickQuestions: [
+      '🍼 Feeding routine help',
+      '😴 Sleep tips for baby',
+      '😤 Handling meltdowns',
+      '🤝 Communicate with partner',
+      '🧘 Self-care when overwhelmed',
+      '🏥 Prepare for pediatrician'
+    ],
+
+    init() {
+      // Load saved data
+      const saved = localStorage.getItem('pc_profile');
+      if (saved) {
+        this.profile = { ...this.profile, ...JSON.parse(saved) };
+      }
+      const savedSettings = localStorage.getItem('pc_settings');
+      if (savedSettings) {
+        this.settings = { ...this.settings, ...JSON.parse(savedSettings) };
+      }
+      const savedChat = localStorage.getItem('pc_chat');
+      if (savedChat) this.chatMessages = JSON.parse(savedChat);
+      const savedRoutines = localStorage.getItem('pc_routines');
+      if (savedRoutines) this.routines = JSON.parse(savedRoutines);
+      const savedSchedule = localStorage.getItem('pc_schedule');
+      if (savedSchedule) this.schedule = JSON.parse(savedSchedule);
+      const savedStrategies = localStorage.getItem('pc_strategies');
+      if (savedStrategies) this.strategies = JSON.parse(savedStrategies);
+      const savedMoodHistory = localStorage.getItem('pc_moods');
+      if (savedMoodHistory) this.moodHistory = JSON.parse(savedMoodHistory);
+
+      // Calculate streak
+      this.calculateStreak();
+      this.calculateCompletedRoutines();
+
+      // Check today's mood
+      const today = new Date().toDateString();
+      const todayEntry = this.moodHistory.find(m => m.date === today);
+      if (todayEntry) this.todayMood = todayEntry.value;
+
+      // Show onboarding if first visit
+      if (!saved) {
+        this.showOnboarding = true;
+      } else if (this.chatMessages.length === 0) {
+        this.addWelcomeMessage();
+      }
+
+      // Log daily activity
+      this.logActivity();
+    },
+
+    toggleND(nd) {
+      const idx = this.profile.ndTypes.indexOf(nd);
+      if (idx >= 0) this.profile.ndTypes.splice(idx, 1);
+      else this.profile.ndTypes.push(nd);
+    },
+
+    toggleEF(key) {
+      const idx = this.profile.efChallenges.indexOf(key);
+      if (idx >= 0) this.profile.efChallenges.splice(idx, 1);
+      else this.profile.efChallenges.push(key);
+    },
+
+    getSensoryLabel(val) {
+      const labels = { 1: 'Very Low', 2: 'Low', 3: 'Moderate', 4: 'High', 5: 'Very High' };
+      return labels[val] || 'Moderate';
+    },
+
+    getSensoryLevelClass(val) {
+      if (val >= 4) return 'bg-red-100 text-red-700';
+      if (val >= 3) return 'bg-yellow-100 text-yellow-700';
+      return 'bg-green-100 text-green-700';
+    },
+
+    async completeOnboarding() {
+      this.saving = true;
+      localStorage.setItem('pc_profile', JSON.stringify(this.profile));
+      this.showOnboarding = false;
+      this.saving = false;
+      this.chatMessages = [];
+      this.addWelcomeMessage();
+
+      // Generate initial strategies
+      this.generateStrategies();
+    },
+
+    addWelcomeMessage() {
+      const name = this.profile.parentName || 'there';
+      const babyName = this.profile.babyName || 'your little one';
+      this.chatMessages.push({
+        role: 'assistant',
+        content: `Hi ${name}! 🌿 I'm your parenting coach, here to support you and ${babyName} with strategies designed for your neurodivergent brain.\n\nI can help with:\n• 📋 Step-by-step routines (broken into tiny steps)\n• 🧩 Sensory-friendly strategies\n• 💬 Communication templates\n• 📅 Visual schedules\n• 🧘 Overwhelm support\n\nWhat would be most helpful right now?`,
+        time: this.getTime()
+      });
+      this.saveChat();
+    },
+
+    formatMessage(content) {
+      return content
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    },
+
+    getTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    },
+
+    async sendMessage(text) {
+      const msg = text || this.chatInput.trim();
+      if (!msg) return;
+
+      this.chatInput = '';
+      this.chatMessages.push({ role: 'user', content: msg, time: this.getTime() });
+      this.saveChat();
+      this.scrollChat();
+
+      this.isThinking = true;
+
+      try {
+        const profileContext = `Parent profile: Name=${this.profile.parentName}, ND types=${this.profile.ndTypes.join(',')}, Baby name=${this.profile.babyName}, Baby age=${this.profile.babyAge}, Sensory sensitivities: sound=${this.profile.sensory.sound}/5, light=${this.profile.sensory.light}/5, touch=${this.profile.sensory.touch}/5, smell=${this.profile.sensory.smell}/5, movement=${this.profile.sensory.movement}/5. Executive function challenges: ${this.profile.efChallenges.join(', ')}. Preferred reminder style: ${this.profile.reminderStyle}.`;
+
+        const recentChat = this.chatMessages.slice(-8).map(m => `${m.role}: ${m.content}`).join('\n');
+
+        const prompt = `You are a warm, patient, nonjudgmental parenting coach specializing in supporting neurodivergent (autistic/ADHD) parents. You provide sensory-aware, step-by-step, low-cognitive-load advice.
+
+${profileContext}
+
+Recent conversation:
+${recentChat}
+
+Rules:
+- Keep responses concise (max 200 words)
+- Break advice into small, numbered steps when appropriate
+- Consider the parent's sensory profile when suggesting strategies
+- Be warm but not condescending
+- Use simple language, bullet points
+- Acknowledge their feelings before giving advice
+- If they mention overwhelm, prioritize calming strategies first
+- Suggest sensory accommodations specific to their profile
+- Use emoji sparingly but warmly
+
+Respond to the parent's latest message. Return a JSON object with exactly this format:
+{
+  "response": string (your coaching response as plain text with line breaks)
+}`;
+
+        const data = await callAI(prompt);
+        const reply = data.response || data.text || "I'm here for you. Could you tell me more about what you need help with? 💚";
+
+        this.chatMessages.push({ role: 'assistant', content: reply, time: this.getTime() });
+      } catch (e) {
+        this.chatMessages.push({
+          role: 'assistant',
+          content: "I'm having a moment — my connection hiccupped. 🌿 Could you try asking again? I'm here for you.",
+          time: this.getTime()
+        });
+      }
+
+      this.isThinking = false;
+      this.saveChat();
+      this.scrollChat();
+    },
+
+    scrollChat() {
+      this.$nextTick(() => {
+        const container = document.getElementById('chatContainer');
+        if (container) container.scrollTop = container.scrollHeight;
+      });
+    },
+
+    async generateRoutine() {
+      this.generatingRoutine = true;
+      try {
+        const prompt = `You are a parenting routine designer for neurodivergent parents.
+
+Parent profile: ND types=${this.profile.ndTypes.join(',')}, Baby age=${this.profile.babyAge || 'infant'}, Sensory sensitivities: sound=${this.profile.sensory.sound}/5, light=${this.profile.sensory.light}/5, touch=${this.profile.sensory.touch}/5. Executive function challenges: ${this.profile.efChallenges.join(', ') || 'general'}. Reminder style: ${this.profile.reminderStyle}.
+
+Create ONE practical baby-care routine broken into very small steps (5-8 steps max). Choose from: bedtime routine, morning routine, feeding routine, diaper change routine, bath time routine, going outside routine, or tummy time routine. Pick whichever one would be most helpful based on the baby's age.
+
+Each step should be tiny and doable. Include time estimates. Add sensory tips where relevant to the parent's profile.
+
+Return JSON in exactly this format:
+{
+  "title": string (routine name),
+  "emoji": string (single emoji),
+  "steps": [
+    {
+      "text": string (the step instruction, max 15 words),
+      "time": string (estimated time like "1-2 min" or null if instant),
+      "tip": string (sensory/EF tip, or null if not needed),
+      "done": false
+    }
+  ]
+}`;
+
+        const data = await callAI(prompt);
+        const routine = {
+          title: data.title || 'New Routine',
+          emoji: data.emoji || '📋',
+          steps: (data.steps || []).map(s => ({ ...s, done: false })),
+          expanded: true
+        };
+        this.routines.unshift(routine);
+        this.saveRoutines();
+      } catch (e) {
+        console.error(e);
+      }
+      this.generatingRoutine = false;
+    },
+
+    async generateSchedule() {
+      this.generatingSchedule = true;
+      try {
+        const prompt = `Create a simple visual daily schedule for a neurodivergent parent with a ${this.profile.babyAge || 'infant'} baby.
+
+Parent sensitivities: sound=${this.profile.sensory.sound}/5, light=${this.profile.sensory.light}/5. EF challenges: ${this.profile.efChallenges.join(', ') || 'general'}. Reminder style: ${this.profile.reminderStyle}.
+
+Create 8-10 time blocks from morning to night. Each block should be color-coded (use soft pastel hex colors like #e8f5e9, #fff3e0, #e3f2fd, #fce4ec, #f3e5f5, #e0f7fa, #fff8e1). Include sensory-friendly notes.
+
+Return JSON in exactly this format:
+{
+  "blocks": [
+    {
+      "time": string (e.g. "7:00 AM"),
+      "title": string (activity name, max 4 words),
+      "description": string (brief sensory-aware tip, max 15 words),
+      "emoji": string (single emoji),
+      "color": string (hex color like "#e8f5e9"),
+      "checked": false
+    }
+  ]
+}`;
+
+        const data = await callAI(prompt);
+        this.schedule = (data.blocks || []).map(b => ({ ...b, checked: false }));
+        this.saveSchedule();
+      } catch (e) {
+        console.error(e);
+      }
+      this.generatingSchedule = false;
+    },
+
+    async generateStrategies() {
+      this.generatingStrategies = true;
+      try {
+        const highSensory = Object.entries(this.profile.sensory)
+          .filter(([k, v]) => v >= 3)
+          .map(([k]) => k);
+
+        const prompt = `Generate 4 sensory-friendly parenting strategies personalized for a neurodivergent parent.
+
+Profile: ND types=${this.profile.ndTypes.join(',') || 'autistic'}. High sensory sensitivities: ${highSensory.join(', ') || 'sound, light'}. Executive function challenges: ${this.profile.efChallenges.join(', ') || 'task initiation, working memory'}. Baby age: ${this.profile.babyAge || 'infant'}.
+
+Each strategy should directly address their sensory needs or EF challenges in the context of parenting. Be specific and practical.
+
+Return JSON in exactly this format:
+{
+  "strategies": [
+    {
+      "title": string (strategy name, max 6 words),
+      "emoji": string (single emoji),
+      "description": string (2-3 sentence explanation, practical and specific),
+      "steps": [string, string, string] (3 implementation steps, each max 12 words)
+    }
+  ]
+}`;
+
+        const data = await callAI(prompt);
+        this.strategies = data.strategies || [];
+        localStorage.setItem('pc_strategies', JSON.stringify(this.strategies));
+      } catch (e) {
+        console.error(e);
+      }
+      this.generatingStrategies = false;
+    },
+
+    logMood(value) {
+      const today = new Date().toDateString();
+      this.todayMood = value;
+      const existing = this.moodHistory.findIndex(m => m.date === today);
+      if (existing >= 0) {
+        this.moodHistory[existing].value = value;
+      } else {
+        this.moodHistory.push({ date: today, value: value });
+      }
+      localStorage.setItem('pc_moods', JSON.stringify(this.moodHistory));
+    },
+
+    logActivity() {
+      const today = new Date().toDateString();
+      let days = JSON.parse(localStorage.getItem('pc_active_days') || '[]');
+      if (!days.includes(today)) {
+        days.push(today);
+        localStorage.setItem('pc_active_days', JSON.stringify(days));
+      }
+      this.calculateStreak();
+    },
+
+    calculateStreak() {
+      const days = JSON.parse(localStorage.getItem('pc_active_days') || '[]');
+      if (days.length === 0) { this.streak = 0; return; }
+
+      let streak = 0;
+      const today = new Date();
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        if (days.includes(d.toDateString())) {
+          streak++;
+        } else if (i > 0) {
+          break;
+        }
+      }
+      this.streak = streak;
+    },
+
+    calculateCompletedRoutines() {
+      this.totalRoutinesCompleted = this.routines.filter(r =>
+        r.steps.length > 0 && r.steps.every(s => s.done)
+      ).length;
+    },
+
+    saveChat() {
+      localStorage.setItem('pc_chat', JSON.stringify(this.chatMessages));
+    },
+
+    saveRoutines() {
+      localStorage.setItem('pc_routines', JSON.stringify(this.routines));
+      this.calculateCompletedRoutines();
+    },
+
+    saveSchedule() {
+      localStorage.setItem('pc_schedule', JSON.stringify(this.schedule));
+    },
+
+    saveSettings() {
+      localStorage.setItem('pc_settings', JSON.stringify(this.settings));
+    },
+
+    saveProfile() {
+      localStorage.setItem('pc_profile', JSON.stringify(this.profile));
+    }
+  };
+}
+</script>
+</body>
+</html>
